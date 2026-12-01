@@ -1,351 +1,890 @@
-# Online Marketplace App -- Complete Development Roadmap
-
-**4-week development plan**\
-**University mobile development project**
-
-Excellent choice! An Online Marketplace App is a practical project that
-demonstrates real-world mobile application development skills, including
-user authentication, database management, image uploading, searching,
-and product management.
-
-I recommend building a marketplace where users can register, advertise
-products, browse products posted by others, and contact sellers.
-
-Let's develop it from scratch, step by step.
-
-## 1. Project overview
-
-**Proposed project name:** MarketPlace -- Online Buying and Selling
-Application
-
-**Project title:** Design and Development of an Android-Based Online
-Marketplace Application.
-
-**Main objective:** Develop a mobile application that allows buyers and
-sellers to interact through a single digital marketplace.
-
-### How the application works
-
-There are two primary user roles:
-
--   **Buyer:** Browses products, searches for items, views product
-    details, and contacts sellers.
--   **Seller:** Creates product listings, uploads product images,
-    manages listings, and responds to buyers.
-
-An administrator can manage users and reported listings as an additional
-feature.
-
-### Recommended technology stack
-
-For a four-week university project, I recommend this stack:
-
-  Technology                Purpose
-  ------------------------- -----------------------------
-  Kotlin                    Programming language
-  Android Studio            Development environment
-  Jetpack Compose           User interface
-  Firebase Authentication   User registration and login
-  Cloud Firestore           Database
-  Firebase Storage          Product image storage
-  Git & GitHub              Version control
-  Figma                     UI/UX design
-
-This approach avoids building and maintaining a separate backend server,
-allowing you to concentrate on the Android application.
-
-### Useful official resources
-
--   Android Studio
--   Kotlin documentation
--   Firebase Android setup
--   Jetpack Compose
-
-## 2. Main application features
-
-Before coding, define exactly what your application should do.
-
-### A. User authentication
-
-**Features**
-
--   Create an account.
--   Login and logout.
--   Forgot password.
--   User profile.
--   Buyer and seller roles.
-
-### B. Product management
-
-**Features**
-
--   Add new products.
--   Upload product images.
--   Enter product name and description.
--   Set price and category.
--   Edit and delete own products.
-
-### C. Product browsing and searching
-
-**Features**
-
--   Display available products.
--   Search by product name.
--   Filter by category.
--   Sort by price.
--   View product details.
-
-### D. Buyer and seller communication
-
-**Features**
-
--   View seller information.
--   Contact seller.
--   Send and receive messages.
--   Save favorite products.
-
-For the first version, you can use a contact-seller option rather than
-building a complex real-time chat system.
-
-### E. Admin management
-
--   View registered users.
--   View product listings.
--   Remove inappropriate listings.
--   Review reported products.
-
-This can be a simple admin screen or a future extension if time is
-limited.
-
-## 3. Step-by-step development phases
-
-Here is the actual development process I recommend following.
-
-### Phase 1 -- Project planning and requirements
-
-**Week 1 -- Days 1--2**
-
-**Goal:** Understand what you are building before writing code.
-
-**Tasks:**
-
-1.  Define the problem your application solves.
-2.  Identify buyers, sellers, and administrators.
-3.  Define functional requirements.
-4.  Define non-functional requirements.
-5.  Draw the application use-case diagram.
-6.  Plan the database structure.
-7.  List all application screens.
-
-**Functional requirements:**
-
-  ID     Requirement
-  ------ ------------------------------------
-  FR01   Users can register and log in.
-  FR02   Sellers can publish products.
-  FR03   Buyers can browse products.
-  FR04   Users can search products.
-  FR05   Buyers can view product details.
-  FR06   Sellers can update their listings.
-  FR07   Buyers can contact sellers.
-  FR08   Users can manage their profiles.
-
-**Deliverables:**
-
--   Project proposal
--   Requirements document
--   Use-case diagram
--   Initial database design
-
-### Phase 2 -- Environment setup and UI/UX design
-
-**Week 1 -- Days 3--5**
-
-**Goal:** Prepare your development environment and design the screens.
-
-**Tasks:**
-
-1.  Install Android Studio.
-2.  Install the required Android SDK.
-3.  Create a new Kotlin project.
-4.  Select Jetpack Compose.
-5.  Configure Firebase.
-6.  Create a GitHub repository.
-7.  Design the application screens in Figma.
-
-**Screens to design:**
-
-1.  Splash screen
-2.  Login and registration
-3.  Home screen
-4.  Product details
-5.  Add product
-6.  User profile
-
-**Deliverables:**
-
--   Android Studio project
--   Firebase project
--   GitHub repository
--   UI prototypes
-
-### Phase 3 -- User authentication
-
-**Week 2 -- Days 6--8**
-
-**Goal:** Implement the registration and login system.
-
-**Tasks:**
-
-1.  Connect Firebase Authentication.
-2.  Create registration screen.
-3.  Implement email and password registration.
-4.  Implement login.
-5.  Implement logout.
-6.  Add input validation.
-7.  Store user profile information.
-8.  Implement role-based navigation.
-
-**Expected result:**
-
--   New users can create accounts.
--   Registered users can log in.
--   Users can access the appropriate application screens.
--   Logged-out users cannot access protected screens.
-
-### Phase 4 -- Product management and database integration
-
-**Week 2 -- Days 9--12**
-
-**Goal:** Allow sellers to publish and manage products.
-
-**Tasks:**
-
-1.  Design the product database collection.
-2.  Create the Add Product screen.
-3.  Implement image selection.
-4.  Upload product images to Firebase Storage.
-5.  Save product information in Firestore.
-6.  Display uploaded products.
-7.  Implement edit product.
-8.  Implement delete product.
-
-**Example product information:**
-
-  Field          Example
-  -------------- --------------------
-  Product ID     PROD001
-  Product name   Samsung Phone
-  Category       Electronics
-  Price          15,000 ETB
-  Description    Used smartphone
-  Seller ID      USER001
-  Image URL      Firebase image URL
-  Status         Available
-
-At the end of this phase, a seller should be able to publish a product
-and see it in the marketplace.
-
-### Phase 5 -- Buyer functionality
-
-**Week 3 -- Days 13--17**
-
-**Goal:** Implement the main marketplace experience.
-
-**Tasks:**
-
-1.  Display all available products.
-2.  Create product cards.
-3.  Implement product search.
-4.  Implement category filtering.
-5.  Implement price sorting.
-6.  Create product detail pages.
-7.  Add favorite products.
-8.  Display seller information.
-9.  Add contact seller functionality.
-
-**Expected result:** Buyers can browse, search, filter, and explore
-products published by sellers.
-
-### Phase 6 -- Communication and additional features
-
-**Week 3 -- Days 18--20**
-
-**Goal:** Improve interaction between buyers and sellers.
-
-**Tasks:**
-
-1.  Create a contact seller screen.
-2.  Implement a basic messaging feature if time allows.
-3.  Add notification support if feasible.
-4.  Create a user profile screen.
-5.  Add product reporting.
-6.  Implement basic admin management.
-
-Keep real-time chat and push notifications optional. Do not sacrifice
-the core marketplace functionality to implement them.
-
-### Phase 7 -- Testing and debugging
-
-**Week 4 -- Days 21--24**
-
-**Goal:** Make sure the application works correctly.
-
-**Testing checklist:**
-
--   [ ] User registration works.
--   [ ] Login and logout work.
--   [ ] Invalid inputs are handled.
--   [ ] Sellers can add products.
--   [ ] Product images upload correctly.
--   [ ] Product details display correctly.
--   [ ] Search works.
--   [ ] Category filtering works.
--   [ ] Buyers can contact sellers.
--   [ ] Users cannot edit other sellers' products.
--   [ ] Data remains available after restarting the app.
--   [ ] The app handles network failures appropriately.
-
-Test on at least two Android devices or an emulator and a physical
-phone.
-
-### Phase 8 -- Final deployment and submission
-
-**Week 4 -- Days 25--28**
-
-**Goal:** Prepare the final application and university submission.
-
-**Tasks:**
-
-1.  Fix remaining bugs.
-2.  Improve the user interface.
-3.  Test the release build.
-4.  Generate a signed APK or Android App Bundle.
-5.  Prepare screenshots.
-6.  Complete project documentation.
-7.  Prepare presentation slides.
-8.  Demonstrate the application.
-
-**Final deliverables:**
-
--   Complete Android application.
--   Source code.
--   Firebase database configuration.
--   APK installation file.
--   Project documentation.
--   Screenshots.
--   Presentation slides.
--   Demonstration video (optional).
-
-## 4. Database architecture
-
-Your application needs a well-organized database.
-
-I recommend Firebase Firestore with these collections:
-
-### Firestore database structure
-
-``` text
+# MarketPlace – Online Buying and Selling Application
+
+## Complete 28-Day Development Roadmap
+
+**Project Title:** Design and Development of an Android-Based Online Marketplace Application  
+**Project Name:** MarketPlace  
+**Project Duration:** 4 Weeks (28 Days)  
+**Project Type:** University Mobile Application Development Project  
+**Platform:** Android  
+**Programming Language:** Kotlin
+
+---
+
+# 1. Project Overview
+
+MarketPlace is an Android-based online buying and selling application that allows users to advertise products, browse available products, search for items, and communicate with sellers.
+
+The application will provide two primary user roles:
+
+- **Buyer:** Browses products, searches for items, views product details, saves favorites, and contacts sellers.
+- **Seller:** Creates product listings, uploads product images, manages listings, and responds to buyers.
+
+An administrator may also manage users and reported product listings as an additional feature.
+
+## 1.1 Main Project Objective
+
+The main objective is to design and develop a complete Android marketplace application that provides a convenient digital platform where buyers and sellers can interact.
+
+## 1.2 Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Kotlin | Programming language |
+| Android Studio | Development environment |
+| Jetpack Compose | User interface development |
+| Firebase Authentication | User registration and login |
+| Cloud Firestore | Cloud database |
+| Firebase Storage | Product image storage |
+| Git | Version control |
+| GitHub | Source code hosting |
+| Figma | UI/UX design |
+
+## 1.3 Main Application Features
+
+### User Authentication
+- User registration.
+- User login and logout.
+- Forgot password.
+- User profile management.
+- Buyer and seller roles.
+
+### Product Management
+- Add new products.
+- Upload product images.
+- Enter product names and descriptions.
+- Set prices and categories.
+- Edit existing products.
+- Delete own products.
+
+### Product Browsing and Searching
+- Display available products.
+- Search by product name.
+- Filter products by category.
+- Sort products by price.
+- View product details.
+
+### Buyer and Seller Communication
+- View seller information.
+- Contact sellers.
+- Basic messaging if time allows.
+- Save favorite products.
+
+### Additional Features
+- Product reporting.
+- Basic administrator management.
+- Notifications if feasible.
+
+---
+
+# 2. Complete 28-Day Development Roadmap
+
+# WEEK 1 – PLANNING, PROJECT SETUP AND UI DESIGN
+
+## Day 1 – Project Creation and Initial Home Screen
+
+**Status: COMPLETED**
+
+### Objectives
+- Create the Android Studio project.
+- Configure the development environment.
+- Initialize Git and GitHub.
+- Build the initial MarketPlace home screen.
+
+### Completed Tasks
+- Created the MarketPlace Android Studio project.
+- Configured Kotlin and Jetpack Compose.
+- Configured Gradle and project dependencies.
+- Created the GitHub repository.
+- Initialized Git and connected the remote repository.
+- Created the project README documentation.
+- Implemented the initial MarketPlace home screen.
+- Added sample product data.
+- Implemented product search.
+- Implemented category filtering.
+- Added product cards and scrolling.
+- Tested the application using the Pixel 8 API 34 emulator.
+- Committed and pushed the project files to GitHub.
+
+### Expected Results
+- Android Studio project runs successfully.
+- MarketPlace home screen displays correctly.
+- Search and category filtering work.
+- GitHub repository contains the initial project.
+
+### Deliverables
+- Android Studio project.
+- Initial MarketPlace home screen.
+- GitHub repository.
+- README.md.
+- Initial Git commits.
+
+---
+
+## Day 2 – Requirements Analysis and Project Planning
+
+### Objectives
+Define exactly what the MarketPlace application must accomplish.
+
+### Tasks
+1. Identify the problem the application solves.
+2. Define the primary users: buyers and sellers.
+3. Identify the administrator's responsibilities.
+4. Define functional requirements.
+5. Define non-functional requirements.
+6. Identify all required application screens.
+7. Prepare the project use-case diagram.
+8. Review the complete 28-day development plan.
+
+### Functional Requirements
+
+| ID | Requirement |
+|---|---|
+| FR01 | Users can register and log in. |
+| FR02 | Sellers can publish products. |
+| FR03 | Buyers can browse products. |
+| FR04 | Users can search for products. |
+| FR05 | Buyers can view product details. |
+| FR06 | Sellers can update their listings. |
+| FR07 | Buyers can contact sellers. |
+| FR08 | Users can manage their profiles. |
+
+### Expected Results
+A clear understanding of the application requirements and development scope.
+
+### Deliverables
+- Requirements document.
+- Use-case diagram.
+- Application screen list.
+
+---
+
+## Day 3 – UI/UX Design and Application Structure
+
+### Objectives
+Plan the application interface and organize the project architecture.
+
+### Tasks
+1. Review the current MarketPlace home screen.
+2. Establish the application color scheme and typography.
+3. Design the login screen.
+4. Design the registration screen.
+5. Design the product details screen.
+6. Design the Add Product screen.
+7. Design the user profile screen.
+8. Plan the navigation structure.
+9. Plan the project folder structure.
+
+### Screens to Design
+- Splash screen.
+- Login screen.
+- Registration screen.
+- Home screen.
+- Product details screen.
+- Add Product screen.
+- Favorites screen.
+- User profile screen.
+
+### Expected Results
+A consistent UI/UX design for the application.
+
+### Deliverables
+- UI prototypes.
+- Screen designs.
+- Navigation plan.
+- Project architecture plan.
+
+---
+
+## Day 4 – Firebase Project Creation and Configuration
+
+### Objectives
+Prepare Firebase services for the application.
+
+### Tasks
+1. Create a Firebase project.
+2. Register the Android application in Firebase.
+3. Connect Firebase with Android Studio.
+4. Configure the Google Services plugin.
+5. Add the required Firebase dependencies.
+6. Enable Firebase Authentication.
+7. Create a Cloud Firestore database.
+8. Configure Firebase Storage.
+9. Verify the Firebase connection.
+
+### Expected Results
+The Android application is connected to Firebase successfully.
+
+### Deliverables
+- Firebase project.
+- Firebase Android configuration.
+- Authentication service.
+- Firestore database.
+- Storage configuration.
+
+---
+
+## Day 5 – Project Architecture and Navigation Foundation
+
+### Objectives
+Prepare the application architecture for future features.
+
+### Tasks
+1. Organize the project packages.
+2. Create the data package.
+3. Create the model package.
+4. Create the repository package.
+5. Create the remote data package.
+6. Create the UI screens package.
+7. Create the UI components package.
+8. Create the navigation package.
+9. Create the ViewModel package.
+10. Prepare reusable UI components.
+
+### Recommended Project Structure
+
+```text
+MarketPlace/
+│
+├── data/
+│   ├── model/
+│   │   ├── User.kt
+│   │   └── Product.kt
+│   ├── repository/
+│   └── remote/
+│
+├── ui/
+│   ├── screens/
+│   ├── components/
+│   └── theme/
+│
+├── navigation/
+│
+├── viewmodel/
+│
+├── utils/
+│
+└── MainActivity.kt
+```
+
+### Expected Results
+A clean and organized application architecture.
+
+### Deliverables
+- Project package structure.
+- Initial navigation foundation.
+- Reusable UI components.
+
+---
+
+# WEEK 2 – USER AUTHENTICATION AND PRODUCT MANAGEMENT
+
+## Day 6 – Registration Screen Development
+
+### Objectives
+Create the user registration interface.
+
+### Tasks
+1. Create RegisterScreen.kt.
+2. Add name input.
+3. Add email input.
+4. Add password input.
+5. Add password confirmation.
+6. Add registration button.
+7. Implement basic input validation.
+8. Add navigation between login and registration screens.
+
+### Expected Results
+Users can enter their registration information through the application.
+
+### Deliverables
+- Registration screen.
+- Input validation.
+- Registration navigation.
+
+---
+
+## Day 7 – Firebase Authentication and Login
+
+### Objectives
+Implement user registration and login using Firebase Authentication.
+
+### Tasks
+1. Connect the registration screen to Firebase Authentication.
+2. Implement email and password registration.
+3. Implement user login.
+4. Handle authentication errors.
+5. Implement logout.
+6. Display appropriate success and error messages.
+7. Test registration and login.
+
+### Expected Results
+- New users can create accounts.
+- Registered users can log in.
+- Users can log out.
+- Invalid credentials are handled correctly.
+
+### Deliverables
+- Firebase registration.
+- Firebase login.
+- Logout functionality.
+
+---
+
+## Day 8 – User Profiles and Role-Based Navigation
+
+### Objectives
+Create user profiles and distinguish buyers from sellers.
+
+### Tasks
+1. Create the User data model.
+2. Save user profile information in Firestore.
+3. Add user name and email.
+4. Add phone number.
+5. Add buyer and seller roles.
+6. Implement role-based navigation.
+7. Protect authenticated screens.
+8. Implement forgot-password functionality.
+
+### Expected Results
+Users can access the appropriate application screens according to their roles.
+
+### Deliverables
+- User model.
+- User profile data.
+- Buyer and seller roles.
+- Role-based navigation.
+
+---
+
+## Day 9 – Product Data Model and Firestore Design
+
+### Objectives
+Design the product database structure.
+
+### Tasks
+1. Create Product.kt.
+2. Define product ID.
+3. Define product name.
+4. Define product description.
+5. Define product price.
+6. Define product category.
+7. Define seller ID.
+8. Define product image URLs.
+9. Define product availability status.
+10. Design the Firestore products collection.
+
+### Example Product Information
+
+| Field | Example |
+|---|---|
+| Product ID | PROD001 |
+| Product name | Samsung Phone |
+| Category | Electronics |
+| Price | 15,000 ETB |
+| Description | Used smartphone |
+| Seller ID | USER001 |
+| Image URL | Firebase image URL |
+| Status | Available |
+
+### Expected Results
+A well-defined product model and database structure.
+
+### Deliverables
+- Product.kt.
+- Firestore product collection design.
+
+---
+
+## Day 10 – Add Product Screen Development
+
+### Objectives
+Allow sellers to enter new product information.
+
+### Tasks
+1. Create AddProductScreen.kt.
+2. Add product name input.
+3. Add product description input.
+4. Add price input.
+5. Add category selection.
+6. Add product image selection interface.
+7. Add form validation.
+8. Add a Publish Product button.
+
+### Expected Results
+Sellers can complete the product information form.
+
+### Deliverables
+- Add Product screen.
+- Product input fields.
+- Form validation.
+
+---
+
+## Day 11 – Product Image Upload
+
+### Objectives
+Implement product image selection and Firebase Storage integration.
+
+### Tasks
+1. Implement image selection using the Android photo picker.
+2. Display the selected image.
+3. Configure Firebase Storage access.
+4. Upload the selected image.
+5. Retrieve the uploaded image URL.
+6. Handle upload errors.
+7. Test image uploading.
+
+### Expected Results
+Sellers can select and upload product images.
+
+### Deliverables
+- Image selection.
+- Firebase Storage integration.
+- Image URL retrieval.
+
+---
+
+## Day 12 – Save, Edit and Delete Products
+
+### Objectives
+Complete the seller's product management functionality.
+
+### Tasks
+1. Save product information in Firestore.
+2. Connect product data to Firebase Storage image URLs.
+3. Display the seller's uploaded products.
+4. Implement edit product functionality.
+5. Implement delete product functionality.
+6. Validate product ownership.
+7. Test product management.
+
+### Expected Results
+Sellers can publish, view, edit, and delete their own product listings.
+
+### Deliverables
+- Product creation.
+- Firestore integration.
+- Product editing.
+- Product deletion.
+
+---
+
+# WEEK 3 – BUYER FUNCTIONALITY AND COMMUNICATION
+
+## Day 13 – Display Products from Firestore
+
+### Objectives
+Replace sample product data with real database data.
+
+### Tasks
+1. Retrieve available products from Firestore.
+2. Connect product data to the home screen.
+3. Display product names.
+4. Display product descriptions.
+5. Display prices.
+6. Display product images.
+7. Handle loading states.
+8. Handle empty product lists.
+9. Handle database errors.
+
+### Expected Results
+The home screen displays products stored in Firestore.
+
+### Deliverables
+- Firestore product retrieval.
+- Dynamic product listing.
+
+---
+
+## Day 14 – Product Details Screen
+
+### Objectives
+Allow buyers to explore individual products.
+
+### Tasks
+1. Create ProductDetailsScreen.kt.
+2. Display the product image.
+3. Display the product name.
+4. Display the product description.
+5. Display the product price.
+6. Display the category.
+7. Display seller information.
+8. Implement navigation from product cards to product details.
+
+### Expected Results
+Buyers can open a product and view its complete information.
+
+### Deliverables
+- Product details screen.
+- Product navigation.
+- Seller information display.
+
+---
+
+## Day 15 – Product Search Functionality
+
+### Objectives
+Improve product discovery through search.
+
+### Tasks
+1. Implement product search.
+2. Search by product name.
+3. Update displayed results.
+4. Handle empty search results.
+5. Implement clear-search functionality.
+6. Test search with different product names.
+
+### Expected Results
+Buyers can quickly find products by entering search terms.
+
+### Deliverables
+- Working product search.
+- Search result handling.
+
+---
+
+## Day 16 – Category Filtering and Price Sorting
+
+### Objectives
+Improve product browsing and organization.
+
+### Tasks
+1. Implement category filtering.
+2. Display available categories.
+3. Filter electronics.
+4. Filter fashion products.
+5. Filter vehicles.
+6. Filter furniture.
+7. Filter books.
+8. Implement price sorting from low to high.
+9. Implement price sorting from high to low.
+10. Add an option to display all products.
+
+### Expected Results
+Buyers can filter products by category and sort them by price.
+
+### Deliverables
+- Category filtering.
+- Price sorting.
+- Improved product browsing.
+
+---
+
+## Day 17 – Favorites Functionality
+
+### Objectives
+Allow buyers to save products they are interested in.
+
+### Tasks
+1. Create FavoritesScreen.kt.
+2. Add a favorite button to product cards.
+3. Save favorite product IDs in Firestore.
+4. Retrieve saved favorites.
+5. Display favorite products.
+6. Allow users to remove favorites.
+7. Test favorites functionality.
+
+### Expected Results
+Buyers can save and manage their favorite products.
+
+### Deliverables
+- Favorites screen.
+- Save favorite functionality.
+- Remove favorite functionality.
+
+---
+
+## Day 18 – Contact Seller Functionality
+
+### Objectives
+Allow buyers to contact sellers.
+
+### Tasks
+1. Display seller contact information where appropriate.
+2. Add a Contact Seller button.
+3. Create a contact seller screen or suitable contact action.
+4. Connect the contact action to the seller's information.
+5. Handle missing contact information.
+6. Test the contact seller functionality.
+
+### Expected Results
+Buyers can access an appropriate way to contact sellers.
+
+### Deliverables
+- Contact Seller feature.
+- Seller contact information display.
+
+---
+
+## Day 19 – User Profile Management
+
+### Objectives
+Complete the user profile experience.
+
+### Tasks
+1. Create ProfileScreen.kt.
+2. Display the user's name.
+3. Display email and phone number.
+4. Display user role.
+5. Allow profile information updates.
+6. Display the seller's own listings where appropriate.
+7. Add logout functionality.
+8. Test profile management.
+
+### Expected Results
+Users can view and update their profile information.
+
+### Deliverables
+- User profile screen.
+- Profile editing.
+- Logout integration.
+
+---
+
+## Day 20 – Communication and Additional Features
+
+### Objectives
+Improve interaction and application functionality.
+
+### Tasks
+1. Create a basic messaging feature if time allows.
+2. Implement message storage in Firestore if messaging is included.
+3. Add notification support if feasible.
+4. Implement product reporting.
+5. Create a basic admin management screen.
+6. Review buyer and seller workflows.
+7. Test additional features.
+
+### Expected Results
+The application provides improved communication and basic management functionality.
+
+### Deliverables
+- Additional communication functionality.
+- Product reporting.
+- Basic admin functionality if completed.
+
+**Important:** Real-time messaging, push notifications, and advanced admin features are optional. Prioritize the core marketplace functionality.
+
+---
+
+# WEEK 4 – TESTING, DEBUGGING AND FINAL SUBMISSION
+
+## Day 21 – Authentication and User Testing
+
+### Objectives
+Test the complete authentication system.
+
+### Tasks
+1. Test user registration.
+2. Test login.
+3. Test logout.
+4. Test forgot password.
+5. Test invalid email inputs.
+6. Test invalid passwords.
+7. Test role-based navigation.
+8. Test access to protected screens.
+9. Fix authentication errors.
+
+### Expected Results
+The authentication system works correctly and securely.
+
+### Deliverables
+- Authentication test results.
+- Fixed authentication errors.
+
+---
+
+## Day 22 – Product Management Testing
+
+### Objectives
+Test seller product management functionality.
+
+### Tasks
+1. Test adding products.
+2. Test product image uploads.
+3. Test saving product information.
+4. Test editing products.
+5. Test deleting products.
+6. Test invalid product information.
+7. Test product ownership restrictions.
+8. Fix product management errors.
+
+### Expected Results
+Sellers can manage their own products correctly.
+
+### Deliverables
+- Product management test results.
+- Fixed product management errors.
+
+---
+
+## Day 23 – Buyer Functionality Testing
+
+### Objectives
+Test the complete buyer experience.
+
+### Tasks
+1. Test product browsing.
+2. Test product details.
+3. Test search.
+4. Test category filtering.
+5. Test price sorting.
+6. Test favorites.
+7. Test contact seller functionality.
+8. Test profile access.
+9. Fix buyer functionality errors.
+
+### Expected Results
+Buyers can browse and interact with marketplace products successfully.
+
+### Deliverables
+- Buyer functionality test results.
+- Fixed buyer functionality errors.
+
+---
+
+## Day 24 – Security, Database and Full Application Testing
+
+### Objectives
+Verify application reliability and data security.
+
+### Tasks
+1. Test Firestore data retrieval.
+2. Test data persistence after restarting the application.
+3. Test Firebase Storage uploads.
+4. Review Firestore security rules.
+5. Review Firebase Storage security rules.
+6. Verify users cannot modify other sellers' products.
+7. Test application behavior during network failures.
+8. Test on an Android emulator.
+9. Test on a physical Android phone if available.
+10. Fix remaining critical errors.
+
+### Expected Results
+The application works reliably and protects user data appropriately.
+
+### Deliverables
+- Security review.
+- Database testing results.
+- Full application test results.
+
+---
+
+## Day 25 – Bug Fixing and UI Improvement
+
+### Objectives
+Improve the final application quality.
+
+### Tasks
+1. Review all application screens.
+2. Fix remaining bugs.
+3. Improve screen layouts.
+4. Improve spacing and typography.
+5. Improve buttons and input fields.
+6. Improve product cards.
+7. Add loading indicators where necessary.
+8. Improve error messages.
+9. Review navigation consistency.
+
+### Expected Results
+A more consistent, polished, and reliable application.
+
+### Deliverables
+- Improved user interface.
+- Fixed application bugs.
+
+---
+
+## Day 26 – Release Build and APK Generation
+
+### Objectives
+Prepare the application for installation and demonstration.
+
+### Tasks
+1. Review the application configuration.
+2. Test the release build.
+3. Resolve release build errors.
+4. Configure application version information.
+5. Generate a signed APK or Android App Bundle.
+6. Install the APK on a test device.
+7. Verify the main application features.
+8. Keep signing credentials secure.
+
+### Expected Results
+A working release build is available.
+
+### Deliverables
+- Signed APK or Android App Bundle.
+- Release build verification.
+
+---
+
+## Day 27 – Documentation and Presentation Preparation
+
+### Objectives
+Prepare the university project documentation.
+
+### Tasks
+1. Review the project README.md.
+2. Document the project overview.
+3. Document the application features.
+4. Document the technology stack.
+5. Document the application architecture.
+6. Document the database structure.
+7. Add application screenshots.
+8. Prepare presentation slides.
+9. Prepare the application demonstration steps.
+
+### Expected Results
+The project is fully documented and ready for presentation.
+
+### Deliverables
+- Updated README.md.
+- Project documentation.
+- Application screenshots.
+- Presentation slides.
+
+---
+
+## Day 28 – Final Review and University Demonstration
+
+### Objectives
+Complete the project and prepare the final demonstration.
+
+### Tasks
+1. Perform a final application test.
+2. Verify registration and login.
+3. Verify seller product management.
+4. Verify buyer product browsing.
+5. Verify search and filtering.
+6. Verify favorites and seller contact.
+7. Verify the release APK.
+8. Review the GitHub repository.
+9. Confirm all final source code is pushed.
+10. Prepare and deliver the university demonstration.
+
+### Expected Results
+The MarketPlace application is ready for university submission and demonstration.
+
+### Final Deliverables
+- Complete Android application.
+- Android source code.
+- Firebase configuration.
+- Signed APK or Android App Bundle.
+- Project README.md.
+- Technical documentation.
+- Application screenshots.
+- Presentation slides.
+- Demonstration video if required.
+
+---
+
+# 3. Firebase Database Architecture
+
+The application will use Cloud Firestore with the following conceptual collections:
+
+```text
 marketplace
 │
 ├── users
@@ -365,147 +904,177 @@ marketplace
     └── reportId, productId, reporterId, reason, status
 ```
 
-Conceptual structure; Firestore collections and document fields will be
-created during implementation.
+This is a conceptual structure. Collections and document fields will be created during implementation.
 
-**Important:** Configure Firestore and Storage security rules so users
-can only modify their own profiles and product listings, and buyers
-cannot access private seller data.
+**Security requirements:**
 
-## 5. Recommended project folder structure
+- Users must only be able to update their own profiles.
+- Sellers must only be able to modify their own product listings.
+- Buyers must not be able to modify other users' products.
+- Firestore and Storage security rules must be configured before release.
+- Private credentials and service account keys must not be committed to GitHub.
 
-Keep your code organized from the beginning. I recommend a feature-based
-structure:
+---
 
-``` text
-MarketPlace/
-│
-├── data/
-│   ├── model/
-│   │   ├── User.kt
-│   │   └── Product.kt
-│   ├── repository/
-│   └── remote/
-│
-├── ui/
-│   ├── screens/
-│   │   ├── LoginScreen.kt
-│   │   ├── RegisterScreen.kt
-│   │   ├── HomeScreen.kt
-│   │   ├── ProductDetailsScreen.kt
-│   │   ├── AddProductScreen.kt
-│   │   ├── FavoritesScreen.kt
-│   │   └── ProfileScreen.kt
-│   │
-│   ├── components/
-│   └── theme/
-│
-├── navigation/
-│
-├── viewmodel/
-│
-├── utils/
-│
-└── MainActivity.kt
+# 4. Daily Development and GitHub Workflow
+
+GitHub will be used throughout the entire development process to track project progress.
+
+Every development day must follow this workflow:
+
+1. Review the day's objectives.
+2. Identify the files required for implementation.
+3. Create or update files one at a time.
+4. Explain and understand the code.
+5. Build and run the application.
+6. Test the completed functionality.
+7. Fix errors before closing the day's work.
+8. Stage and commit the day's completed work.
+9. Verify Git status and commit history.
+10. Push the day's commits to GitHub after testing and committing are complete.
+11. Record the completed tasks and prepare for the next day.
+
+### Git commands
+
+Check the working-tree status:
+
+```bash
+git status
 ```
 
-This structure separates the user interface, database operations,
-business logic, and navigation.
+Stage a specific file:
 
-## 6. Four-week project timeline
+```bash
+git add path/to/file
+```
 
-Here is your complete schedule in one view.
+Commit a completed change:
 
-### 28-day development tracker
+```bash
+git commit -m "Day X: Describe completed task"
+```
 
-#### Week 1 --- Days 1--5
+Push completed daily commits:
 
-**Planning, setup and UI design**
+```bash
+git push
+```
 
--   Requirements and diagrams
--   Android Studio setup
--   Firebase configuration
--   UI design
+Review commit history:
 
-#### Week 2 --- Days 6--12
+```bash
+git log --oneline
+```
 
-**Authentication and product management**
+**GitHub rule:** Do not mark a development day complete until its implementation has been tested, committed, and successfully pushed to GitHub.
 
--   Registration and login
--   User roles
--   Add and upload products
--   Edit and delete listings
+Use specific file paths when staging files. Avoid accidentally committing unrelated files.
 
-#### Week 3 --- Days 13--20
+---
 
-**Marketplace functionality**
+# 5. Final Project Testing Checklist
 
--   Product browsing and search
--   Categories and filters
--   Favorites and seller contact
--   Profile and additional features
+Before university submission, verify the following:
 
-#### Week 4 --- Days 21--28
+## Authentication
+- [ ] User registration works.
+- [ ] Login and logout work.
+- [ ] Forgot password works.
+- [ ] Invalid inputs are handled.
+- [ ] Buyer and seller roles work.
 
-**Testing and deployment**
+## Product Management
+- [ ] Sellers can add products.
+- [ ] Product images upload correctly.
+- [ ] Product information saves correctly.
+- [ ] Sellers can edit their own products.
+- [ ] Sellers can delete their own products.
 
--   Functional testing
--   Bug fixing
--   Generate APK
--   Documentation and presentation
+## Buyer Functionality
+- [ ] Products display correctly.
+- [ ] Product details work.
+- [ ] Search works.
+- [ ] Category filtering works.
+- [ ] Price sorting works.
+- [ ] Favorites work.
+- [ ] Buyers can contact sellers.
 
-## 7. What should you build first?
+## Database and Security
+- [ ] Firestore data is retrieved correctly.
+- [ ] Data remains available after restarting the application.
+- [ ] Firebase Storage works.
+- [ ] Users cannot edit other sellers' products.
+- [ ] Firestore security rules are configured.
+- [ ] Storage security rules are configured.
+- [ ] Network errors are handled appropriately.
 
-I recommend developing the application in this order:
+## Final Submission
+- [ ] Application builds successfully.
+- [ ] Release APK is generated.
+- [ ] APK is tested on a device.
+- [ ] README.md is updated.
+- [ ] Documentation is complete.
+- [ ] Screenshots are prepared.
+- [ ] Presentation slides are ready.
+- [ ] GitHub repository is up to date.
 
-1.  Project creation and configuration.
-2.  Login and registration.
-3.  Firebase connection.
-4.  Home screen and product display.
-5.  Add product functionality.
-6.  Product details.
-7.  Search and filtering.
-8.  Favorites.
-9.  Contact seller.
-10. Testing and deployment.
+---
 
-**Important:** Do not start with every feature at once. Complete and
-test one feature before moving to the next.
+# 6. Four-Week Development Summary
 
-## 8. Let's start building the actual application
+| Week | Days | Main Activities |
+|---|---|---|
+| Week 1 | 1–5 | Project setup, requirements, UI/UX, Firebase and architecture |
+| Week 2 | 6–12 | Authentication, user roles and product management |
+| Week 3 | 13–20 | Product browsing, search, favorites and communication |
+| Week 4 | 21–28 | Testing, debugging, release build and university submission |
 
-Before we begin writing code, I need to establish your development
-environment.
+---
 
-### MarketPlace -- Development Setup
+# 7. Project Development Rules
 
-**1. Which development technology do you want?**
+To maintain quality throughout the project, follow these rules:
 
--   Kotlin + Jetpack Compose (recommended)
--   Java + XML layouts
--   Flutter + Dart
+1. Develop the application incrementally.
+2. Work on one feature at a time.
+3. Understand the code before moving to the next feature.
+4. Keep the project folder structure organized.
+5. Test each feature after implementation.
+6. Fix errors before starting another major feature.
+7. Use Firebase for backend functionality.
+8. Use GitHub to maintain the development history.
+9. Commit and push completed daily milestones.
+10. Prioritize the core marketplace features over optional features.
+11. Keep the README.md updated as the project develops.
+12. Maintain a working application throughout development.
 
-**2. What computer are you using?**
+---
 
--   Windows PC
--   Linux
--   Mac
+# 8. Final Project Goal
 
-**3. What is your programming experience?**
+By the end of Day 28, the goal is to deliver a complete, functional Android-based online marketplace application.
 
--   Beginner
--   Intermediate
--   Advanced
+The final MarketPlace application should allow users to:
 
-**4. Which backend do you prefer?**
+- Register and log in.
+- Access buyer or seller functionality.
+- Publish products.
+- Upload product images.
+- Browse available products.
+- Search and filter products.
+- View product details.
+- Save favorite products.
+- Contact sellers.
+- Manage their profiles.
 
--   Firebase (recommended)
--   MySQL with a custom backend
--   Recommend the best option
+The project should also have a properly configured Firebase backend, organized Kotlin source code, a clean GitHub repository, technical documentation, and a release APK.
 
-**Start Phase 1 -- Project Setup**
+**Development philosophy: Plan → Design → Build → Test → Improve → Commit → Push.**
 
-My objective is to help you produce a complete, working, well-documented
-Android marketplace application, not just a collection of screens. We'll
-build it incrementally, test each feature, and prepare it for your
-university demonstration.
+**Project motto: Build one feature at a time. Test every milestone. Complete the project step by step.**
+
+---
+
+**Project:** MarketPlace – Online Buying and Selling Application  
+**Development Duration:** 28 Days  
+**Final Goal:** A complete, tested, documented, and demonstrable Android marketplace application.
