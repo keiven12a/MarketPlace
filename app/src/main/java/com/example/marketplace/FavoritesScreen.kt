@@ -15,7 +15,9 @@ import androidx.compose.ui.unit.dp
 import com.example.marketplace.ui.theme.*
 
 @Composable
-fun FavoritesScreen() {
+fun FavoritesScreen(
+    onBackClick: () -> Unit = {}
+) {
 
     // Temporary sample favorites
     var favoriteProducts by remember {
@@ -51,7 +53,19 @@ fun FavoritesScreen() {
             .padding(20.dp)
     ) {
 
-        // Screen heading
+        // Back button
+        OutlinedButton(
+            onClick = onBackClick,
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = NeonCyan
+            )
+        ) {
+            Text("← Back")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+// Screen heading
         Text(
             text = "My Favorites",
             style = MaterialTheme.typography.headlineLarge,
