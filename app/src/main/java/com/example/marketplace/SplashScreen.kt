@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.marketplace.ui.theme.*
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun SplashScreen() {
