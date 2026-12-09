@@ -99,4 +99,27 @@ class FirebaseAuthRepository {
             }
         }
     }
+
+    // Log out the current user
+    fun logout() {
+        auth.signOut()
+    }
+    // Send a password reset email
+    fun sendPasswordResetEmail(
+        email: String,
+        onResult: (Result<Unit>) -> Unit
+    ) {
+        auth.sendPasswordResetEmail(email.trim())
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    onResult(Result.success(Unit))
+                } else {
+                    onResult(
+                        Result.failure(
+                            task.exception ?: Exception("Password reset failed.")
+                        )
+                    )
+                }
+            }
+    }
 }
