@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.marketplace.ui.theme.*
@@ -19,13 +21,18 @@ import com.example.marketplace.ui.theme.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddProductScreen(
-    onPublishClick: () -> Unit = {},
+    onPublishClick: (String, String, String, String) -> Unit = { _, _, _, _ -> },
     onBackClick: () -> Unit = {}
 ) {
     var productName by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("Electronics") }
     var price by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+
+    var nameError by remember { mutableStateOf("") }
+    var categoryError by remember { mutableStateOf("") }
+    var priceError by remember { mutableStateOf("") }
+    var descriptionError by remember { mutableStateOf("") }
 
     val categories = listOf(
         "Electronics",
@@ -84,12 +91,15 @@ fun AddProductScreen(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Text(
                     text = "+",
                     fontSize = 38.sp,
                     color = NeonCyan
                 )
+
                 Text(
                     text = "Add Product Image",
                     color = SecondaryText,
@@ -105,20 +115,32 @@ fun AddProductScreen(
 
         OutlinedTextField(
             value = productName,
-            onValueChange = { productName = it },
+            onValueChange = {
+                productName = it
+                nameError = ""
+            },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Enter product name") },
+            placeholder = {
+                Text("Enter product name")
+            },
             singleLine = true,
+            isError = nameError.isNotEmpty(),
             shape = RoundedCornerShape(14.dp),
             colors = productFieldColors()
         )
+
+        if (nameError.isNotEmpty()) {
+            ErrorMessage(nameError)
+        }
 
         Spacer(modifier = Modifier.height(18.dp))
 
         // Category
         FormLabel("Category")
 
-        var categoryExpanded by remember { mutableStateOf(false) }
+        var categoryExpanded by remember {
+            mutableStateOf(false)
+        }
 
         ExposedDropdownMenuBox(
             expanded = categoryExpanded,
@@ -140,6 +162,7 @@ fun AddProductScreen(
                         expanded = categoryExpanded
                     )
                 },
+                isError = categoryError.isNotEmpty(),
                 shape = RoundedCornerShape(14.dp),
                 colors = productFieldColors()
             )
@@ -152,14 +175,21 @@ fun AddProductScreen(
             ) {
                 categories.forEach { category ->
                     DropdownMenuItem(
-                        text = { Text(category) },
+                        text = {
+                            Text(category)
+                        },
                         onClick = {
                             selectedCategory = category
                             categoryExpanded = false
+                            categoryError = ""
                         }
                     )
                 }
             }
+        }
+
+        if (categoryError.isNotEmpty()) {
+            ErrorMessage(categoryError)
         }
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -169,13 +199,26 @@ fun AddProductScreen(
 
         OutlinedTextField(
             value = price,
-            onValueChange = { price = it },
+            onValueChange = {
+                price = it
+                priceError = ""
+            },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Enter price") },
+            placeholder = {
+                Text("Enter price")
+            },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Decimal
+            ),
+            isError = priceError.isNotEmpty(),
             shape = RoundedCornerShape(14.dp),
             colors = productFieldColors()
         )
+
+        if (priceError.isNotEmpty()) {
+            ErrorMessage(priceError)
+        }
 
         Spacer(modifier = Modifier.height(18.dp))
 
@@ -184,22 +227,82 @@ fun AddProductScreen(
 
         OutlinedTextField(
             value = description,
-            onValueChange = { description = it },
+            onValueChange = {
+                description = it
+                descriptionError = ""
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(130.dp),
             placeholder = {
                 Text("Describe your product...")
             },
+            isError = descriptionError.isNotEmpty(),
             shape = RoundedCornerShape(14.dp),
             colors = productFieldColors()
         )
+
+        if (descriptionError.isNotEmpty()) {
+            ErrorMessage(descriptionError)
+        }
 
         Spacer(modifier = Modifier.height(28.dp))
 
         // Publish button
         Button(
-            onClick = onPublishClick,
+            onClick = {
+                // Validate product name
+                nameError = if (productName.isBlank()) {
+                    "Please enter a product name."
+                } else {
+                    ""
+                }
+
+                // Validate category
+                categoryError = if (selectedCategory !in categories) {
+                    "Please select a valid category."
+                } else {
+                    ""
+                }
+
+                // Validate price
+                val parsedPrice = price.trim().toDoubleOrNull()
+
+                priceError = when {
+                    price.isBlank() ->
+                        "Please enter the product price."
+
+                    parsedPrice == null || !parsedPrice.isFinite() ->
+                        "Please enter a valid price."
+
+                    parsedPrice <= 0 ->
+                        "Price must be greater than zero."
+
+                    else -> ""
+                }
+
+                // Validate description
+                descriptionError = if (description.isBlank()) {
+                    "Please enter a product description."
+                } else {
+                    ""
+                }
+
+                // Publish only when all fields are valid
+                if (
+                    nameError.isEmpty() &&
+                    categoryError.isEmpty() &&
+                    priceError.isEmpty() &&
+                    descriptionError.isEmpty()
+                ) {
+                    onPublishClick(
+                        productName.trim(),
+                        selectedCategory,
+                        price.trim(),
+                        description.trim()
+                    )
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp),
@@ -233,6 +336,16 @@ private fun FormLabel(text: String) {
 }
 
 @Composable
+private fun ErrorMessage(message: String) {
+    Text(
+        text = message,
+        color = ErrorColor,
+        fontSize = 12.sp,
+        modifier = Modifier.padding(top = 4.dp)
+    )
+}
+
+@Composable
 private fun productFieldColors() =
     OutlinedTextFieldDefaults.colors(
         focusedBorderColor = NeonCyan,
@@ -243,5 +356,7 @@ private fun productFieldColors() =
         focusedContainerColor = MarketplaceSurface,
         unfocusedContainerColor = MarketplaceSurface,
         focusedPlaceholderColor = SecondaryText,
-        unfocusedPlaceholderColor = SecondaryText
+        unfocusedPlaceholderColor = SecondaryText,
+        errorBorderColor = ErrorColor,
+        errorCursorColor = ErrorColor
     )
