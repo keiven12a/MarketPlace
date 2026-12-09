@@ -24,6 +24,7 @@ fun ProfileScreen(
     onEditProfileClick: () -> Unit = {},
     onMyListingsClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
+    onBackClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {}
 ) {
     Column(
@@ -34,7 +35,19 @@ fun ProfileScreen(
             .padding(20.dp)
     ) {
 
-        // Screen heading
+        // Back button
+        OutlinedButton(
+            onClick = onBackClick,
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = NeonCyan
+            )
+        ) {
+            Text("← Back")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+// Screen heading
         Text(
             text = "My Profile",
             style = MaterialTheme.typography.headlineLarge,
