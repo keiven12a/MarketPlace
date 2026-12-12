@@ -2,6 +2,7 @@
 package com.example.marketplace
 
 import android.util.Patterns
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -35,6 +36,9 @@ fun RegistrationScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
+
+    // Selected account role
+    var selectedRole by remember { mutableStateOf("buyer") }
 
     var showErrors by remember { mutableStateOf(false) }
     var successMessage by remember { mutableStateOf("") }
@@ -127,7 +131,9 @@ fun RegistrationScreen(
             },
             keyboardType = KeyboardType.Email,
             isError = emailError,
-            errorMessage = if (emailError) "Enter a valid email address." else null
+            errorMessage = if (emailError) {
+                "Enter a valid email address."
+            } else null
         )
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -172,6 +178,78 @@ fun RegistrationScreen(
 
         Spacer(modifier = Modifier.height(28.dp))
 
+        // Account Type Selection
+        Column(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Choose Account Type",
+                style = MaterialTheme.typography.titleMedium,
+                color = PrimaryText
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                listOf("buyer", "seller").forEach { role ->
+
+                    val isSelected = selectedRole == role
+
+                    OutlinedButton(
+                        onClick = {
+                            selectedRole = role
+                            errorMessage = ""
+                            successMessage = ""
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(52.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (isSelected) {
+                                NeonCyan.copy(alpha = 0.15f)
+                            } else {
+                                MarketplaceSurface
+                            },
+                            contentColor = if (isSelected) {
+                                NeonCyan
+                            } else {
+                                PrimaryText
+                            }
+                        ),
+                        border = BorderStroke(
+                            width = if (isSelected) 2.dp else 1.dp,
+                            color = if (isSelected) NeonCyan else BorderColor
+                        )
+                    ) {
+                        Text(
+                            text = role.replaceFirstChar {
+                                it.uppercase()
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = if (selectedRole == "buyer") {
+                    "Browse products and contact sellers."
+                } else {
+                    "Publish products and manage your listings."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = SecondaryText
+            )
+        }
+
+        Spacer(modifier = Modifier.height(28.dp))
+
         // Account Information
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -192,7 +270,11 @@ fun RegistrationScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "One account lets you buy products and sell your own listings.",
+                    text = if (selectedRole == "buyer") {
+                        "Your Buyer account lets you discover products and contact sellers."
+                    } else {
+                        "Your Seller account lets you publish products and manage your listings."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = SecondaryText
                 )
@@ -212,7 +294,7 @@ fun RegistrationScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
-// Firebase error message
+        // Firebase error message
         if (errorMessage.isNotEmpty()) {
             Text(
                 text = errorMessage,
@@ -223,7 +305,6 @@ fun RegistrationScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
-        // Create Account Button
         // Create Account Button
         Button(
             onClick = {
@@ -244,7 +325,8 @@ fun RegistrationScreen(
                     authRepository.register(
                         fullName = fullName,
                         email = email,
-                        password = password
+                        password = password,
+                        role = selectedRole
                     ) { result ->
 
                         isLoading = false
@@ -270,7 +352,8 @@ fun RegistrationScreen(
                                     "Network error. Check your internet connection."
 
                                 else ->
-                                    "Registration failed. Please try again."
+                                    exception.localizedMessage
+                                        ?: "Registration failed. Please try again."
                             }
                         }
                     }
