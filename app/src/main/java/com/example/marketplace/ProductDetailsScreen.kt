@@ -15,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.marketplace.ui.theme.*
-
 @Composable
 fun ProductDetailsScreen(
     productName: String = "Samsung Galaxy Phone",
@@ -34,10 +33,15 @@ fun ProductDetailsScreen(
             .padding(20.dp)
     ) {
         // Back button
-        TextButton(onClick = onBackClick) {
+        Button(
+            onClick = onBackClick,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MarketplaceCard,
+                contentColor = NeonCyan
+            )
+        ) {
             Text(
                 text = "< Back",
-                color = NeonCyan,
                 fontWeight = FontWeight.Bold
             )
         }
