@@ -19,12 +19,15 @@ import androidx.compose.ui.unit.sp
 import com.example.marketplace.data.model.Product
 import com.example.marketplace.data.repository.ProductRepository
 import com.example.marketplace.ui.theme.*
+import com.google.firebase.auth.FirebaseAuth
 
 data class SampleProduct(
     val name: String,
     val category: String,
     val price: String,
-    val description: String
+    val description: String,
+    val id: String = "",
+    val sellerId: String = ""
 )
 
 @Composable
@@ -32,11 +35,17 @@ fun MarketPlaceHomeScreen(
     onProductClick: (SampleProduct) -> Unit = {},
     onAddProductClick: () -> Unit = {},
     onFavoritesClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {}
+    onProfileClick: () -> Unit = {},
+    onMessagesClick: () -> Unit = {}
 ) {
 
-    var searchText by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("All") }
+    var searchText by remember {
+        mutableStateOf("")
+    }
+
+    var selectedCategory by remember {
+        mutableStateOf("All")
+    }
 
     // Firestore product states
     var firestoreProducts by remember {
@@ -51,6 +60,32 @@ fun MarketPlaceHomeScreen(
         mutableStateOf<String?>(null)
     }
 
+    // Current user's saved account role
+    val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
+
+    var userRole by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    val authRepository = remember {
+        FirebaseAuthRepository()
+    }
+
+    // Retrieve the saved Buyer/Seller role from Firestore
+    LaunchedEffect(currentUserId) {
+
+        userRole = null
+
+        if (currentUserId != null) {
+
+            authRepository.getUserRole(currentUserId) { result ->
+
+                userRole = result.getOrNull()?.lowercase()
+            }
+        }
+    }
+
+    // Firestore product repository
     val productRepository = remember {
         ProductRepository()
     }
@@ -59,12 +94,16 @@ fun MarketPlaceHomeScreen(
     DisposableEffect(productRepository) {
 
         val registration = productRepository.listenToProducts(
+
             onProductsUpdated = { products ->
+
                 firestoreProducts = products
                 isLoading = false
                 loadError = null
             },
+
             onError = { errorMessage ->
+
                 loadError = errorMessage
                 isLoading = false
             }
@@ -86,11 +125,14 @@ fun MarketPlaceHomeScreen(
 
     // Convert Firestore products to the existing screen model
     val products = firestoreProducts.map { product ->
+
         SampleProduct(
             name = product.name,
             category = product.category,
             price = "${product.price} ETB",
-            description = product.description
+            description = product.description,
+            id = product.id,
+            sellerId = product.sellerId
         )
     }
 
@@ -147,26 +189,29 @@ fun MarketPlaceHomeScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // Add Product Button
-            Button(
-                onClick = onAddProductClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = NeonCyan
-                )
-            ) {
-                Text(
-                    text = "+ Add Product",
-                    color = MarketplaceBackground,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
-                )
-            }
+            // Add Product Button - Sellers only
+            if (userRole == "seller") {
 
-            Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = onAddProductClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = NeonCyan
+                    )
+                ) {
+                    Text(
+                        text = "+ Add Product",
+                        color = MarketplaceBackground,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+            }
 
             // Favorites Button
             OutlinedButton(
@@ -182,6 +227,27 @@ fun MarketPlaceHomeScreen(
             ) {
                 Text(
                     text = "♡ Favorites",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Messages Button
+            OutlinedButton(
+                onClick = onMessagesClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, NeonCyan),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = NeonCyan
+                )
+            ) {
+                Text(
+                    text = "✉ Messages",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -221,7 +287,9 @@ fun MarketPlaceHomeScreen(
 
             OutlinedTextField(
                 value = searchText,
-                onValueChange = { searchText = it },
+                onValueChange = {
+                    searchText = it
+                },
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = {
                     Text(
