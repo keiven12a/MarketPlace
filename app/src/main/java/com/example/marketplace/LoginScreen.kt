@@ -2,6 +2,7 @@
 package com.example.marketplace
 
 import android.util.Patterns
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -31,10 +32,13 @@ fun LoginScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
+    var selectedRole by remember { mutableStateOf("buyer") }
+
     var passwordVisible by remember { mutableStateOf(false) }
     var showErrors by remember { mutableStateOf(false) }
     var successMessage by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf("") }
+
     // Firebase Authentication
     val authRepository = remember { FirebaseAuthRepository() }
 
@@ -83,9 +87,9 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(36.dp))
 
-        // Welcome Heading
+        // WelcomeHeading
         Text(
-            text = "Welcome Back!",
+            text = "Welcome to MarketPlace",
             style = MaterialTheme.typography.headlineMedium,
             color = PrimaryText
         )
@@ -225,6 +229,78 @@ fun LoginScreen(
             )
         }
 
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Account Type Selection
+        Column(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Login As",
+                style = MaterialTheme.typography.titleMedium,
+                color = PrimaryText
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                listOf("buyer", "seller").forEach { role ->
+
+                    val isSelected = selectedRole == role
+
+                    OutlinedButton(
+                        onClick = {
+                            selectedRole = role
+                            errorMessage = ""
+                            successMessage = ""
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(52.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (isSelected) {
+                                NeonCyan.copy(alpha = 0.15f)
+                            } else {
+                                MarketplaceSurface
+                            },
+                            contentColor = if (isSelected) {
+                                NeonCyan
+                            } else {
+                                PrimaryText
+                            }
+                        ),
+                        border = BorderStroke(
+                            width = if (isSelected) 2.dp else 1.dp,
+                            color = if (isSelected) NeonCyan else BorderColor
+                        )
+                    ) {
+                        Text(
+                            text = role.replaceFirstChar {
+                                it.uppercase()
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = if (selectedRole == "buyer") {
+                    "Sign in to browse products and contact sellers."
+                } else {
+                    "Sign in to publish products and manage listings."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = SecondaryText
+            )
+        }
+
         // Forgot Password
         Box(
             modifier = Modifier.fillMaxWidth(),
@@ -252,6 +328,7 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
         }
+
         // Error Message
         if (errorMessage.isNotEmpty()) {
             Text(
@@ -279,7 +356,8 @@ fun LoginScreen(
 
                     authRepository.login(
                         email = email.trim(),
-                        password = password
+                        password = password,
+                        expectedRole = selectedRole
                     ) { result ->
 
                         isLoading = false
@@ -290,6 +368,7 @@ fun LoginScreen(
                         }
 
                         result.onFailure { exception ->
+
                             errorMessage = when (exception) {
                                 is com.google.firebase.FirebaseNetworkException ->
                                     "Network error. Check your internet connection."
@@ -301,7 +380,8 @@ fun LoginScreen(
                                     "Incorrect email or password."
 
                                 else ->
-                                    "Login failed. Please check your details and try again."
+                                    exception.localizedMessage
+                                        ?: "Login failed. Please check your details and try again."
                             }
                         }
                     }
@@ -312,7 +392,9 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp),
+
             shape = RoundedCornerShape(14.dp),
+
             colors = ButtonDefaults.buttonColors(
                 containerColor = NeonCyan,
                 contentColor = MarketplaceBackground
