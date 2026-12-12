@@ -49,10 +49,15 @@ fun AddProductScreen(
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
     ) {
-        TextButton(onClick = onBackClick) {
+        Button(
+            onClick = onBackClick,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MarketplaceCard,
+                contentColor = NeonCyan
+            )
+        ) {
             Text(
                 text = "< Back",
-                color = NeonCyan,
                 fontWeight = FontWeight.Bold
             )
         }
