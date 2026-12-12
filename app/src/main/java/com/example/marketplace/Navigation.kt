@@ -4,6 +4,7 @@ package com.example.marketplace
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
@@ -15,6 +16,7 @@ import com.example.marketplace.data.model.Product
 import com.example.marketplace.data.repository.ProductRepository
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun MarketPlaceNavigation() {
@@ -28,31 +30,55 @@ fun MarketPlaceNavigation() {
 
         // 1. Splash Screen
         composable("splash") {
+
             SplashScreen()
 
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-                delay(kotlin.time.Duration.parse("3s"))
+            LaunchedEffect(Unit) {
 
-                val currentUser =
-                    FirebaseAuth.getInstance().currentUser
+                delay(3.seconds)
 
-                val destination = if (currentUser != null) {
-                    "home"
-                } else {
-                    "login"
-                }
+                val auth = FirebaseAuth.getInstance()
+                val currentUser = auth.currentUser
 
-                navController.navigate(destination) {
-                    popUpTo("splash") {
-                        inclusive = true
+                if (currentUser == null) {
+
+                    navController.navigate("login") {
+                        popUpTo("splash") {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
                     }
-                    launchSingleTop = true
+
+                } else {
+
+                    val authRepository = FirebaseAuthRepository()
+
+                    authRepository.getUserRole(currentUser.uid) { result ->
+
+                        val role = result.getOrNull()
+
+                        val destination =
+                            if (role == "buyer" || role == "seller") {
+                                "home"
+                            } else {
+                                auth.signOut()
+                                "login"
+                            }
+
+                        navController.navigate(destination) {
+                            popUpTo("splash") {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
+                    }
                 }
             }
         }
 
         // 2. Login Screen
         composable("login") {
+
             LoginScreen(
                 onLoginClick = {
                     navController.navigate("home") {
@@ -72,9 +98,10 @@ fun MarketPlaceNavigation() {
 
         // 3. Registration Screen
         composable("register") {
+
             RegistrationScreen(
                 onRegisterClick = {
-                    navController.navigate("login") {
+                    navController.navigate("home") {
                         popUpTo("register") {
                             inclusive = true
                         }
@@ -89,6 +116,7 @@ fun MarketPlaceNavigation() {
 
         // 4. Forgot Password Screen
         composable("forgot_password") {
+
             ForgotPasswordScreen(
                 onBackClick = {
                     navController.popBackStack()
@@ -98,10 +126,14 @@ fun MarketPlaceNavigation() {
 
         // 5. Home Screen
         composable("home") {
+
             MarketPlaceHomeScreen(
+
                 onProductClick = { product ->
 
                     val route = "product_details/" +
+                            "${Uri.encode(product.id)}/" +
+                            "${Uri.encode(product.sellerId)}/" +
                             "${Uri.encode(product.name)}/" +
                             "${Uri.encode(product.category)}/" +
                             "${Uri.encode(product.price)}/" +
@@ -109,22 +141,36 @@ fun MarketPlaceNavigation() {
 
                     navController.navigate(route)
                 },
+
                 onAddProductClick = {
                     navController.navigate("add_product")
                 },
+
                 onFavoritesClick = {
                     navController.navigate("favorites")
                 },
+
                 onProfileClick = {
                     navController.navigate("profile")
+                },
+
+                onMessagesClick = {
+                    navController.navigate("messages")
                 }
             )
         }
 
         // 6. Product Details Screen
         composable(
-            route = "product_details/{productName}/{category}/{price}/{description}",
+            route = "product_details/{productId}/{sellerId}/{productName}/{category}/{price}/{description}",
+
             arguments = listOf(
+                navArgument("productId") {
+                    type = NavType.StringType
+                },
+                navArgument("sellerId") {
+                    type = NavType.StringType
+                },
                 navArgument("productName") {
                     type = NavType.StringType
                 },
@@ -139,6 +185,12 @@ fun MarketPlaceNavigation() {
                 }
             )
         ) { backStackEntry ->
+
+            val productId =
+                backStackEntry.arguments?.getString("productId") ?: ""
+
+            val sellerId =
+                backStackEntry.arguments?.getString("sellerId") ?: ""
 
             val productName =
                 backStackEntry.arguments?.getString("productName")
@@ -156,40 +208,125 @@ fun MarketPlaceNavigation() {
                 backStackEntry.arguments?.getString("description")
                     ?: "No description available."
 
+            val context = LocalContext.current
+
+            val chatRepository = remember {
+                ChatRepository()
+            }
+
             ProductDetailsScreen(
                 productName = productName,
                 category = category,
                 price = price,
                 description = description,
+
+                onBackClick = {
+                    navController.popBackStack()
+                },
+
+                onContactSellerClick = {
+
+                    chatRepository.getOrCreateConversation(
+                        productId = productId,
+                        sellerId = sellerId,
+                        productName = productName,
+
+                        onSuccess = { conversationId ->
+
+                            navController.navigate(
+                                "chat/" +
+                                        "${Uri.encode(conversationId)}/" +
+                                        "${Uri.encode(productName)}"
+                            )
+                        },
+
+                        onError = { exception ->
+
+                            Toast.makeText(
+                                context,
+                                exception.localizedMessage
+                                    ?: "Unable to open conversation.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    )
+                }
+            )
+        }
+
+        // 7. Chat Screen
+        composable(
+            route = "chat/{conversationId}/{productName}",
+
+            arguments = listOf(
+                navArgument("conversationId") {
+                    type = NavType.StringType
+                },
+                navArgument("productName") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val conversationId =
+                backStackEntry.arguments
+                    ?.getString("conversationId") ?: ""
+
+            val productName =
+                backStackEntry.arguments
+                    ?.getString("productName")
+                    ?: "Product"
+
+            ChatScreen(
+                conversationId = conversationId,
+                productName = productName,
+
                 onBackClick = {
                     navController.popBackStack()
                 }
             )
         }
 
-        // 7. Add Product Screen - Connected to Firestore
+        // 8. Messages Screen
+        composable("messages") {
+
+            MessagesScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+
+                onConversationClick = { conversationId, productName ->
+
+                    navController.navigate(
+                        "chat/${Uri.encode(conversationId)}/${Uri.encode(productName)}"
+                    )
+                }
+            )
+        }
+
+        // 9. Add Product Screen
         composable("add_product") {
 
             val context = LocalContext.current
+
             val productRepository = remember {
                 ProductRepository()
             }
 
             AddProductScreen(
-                onPublishClick = {
-                        name,
-                        category,
-                        price,
-                        description ->
+
+                onPublishClick = { name, category, price, description ->
 
                     val numericPrice = price.toDoubleOrNull()
 
                     if (numericPrice == null) {
+
                         Toast.makeText(
                             context,
                             "Please enter a valid price.",
                             Toast.LENGTH_LONG
                         ).show()
+
                     } else {
 
                         val product = Product(
@@ -201,6 +338,7 @@ fun MarketPlaceNavigation() {
 
                         productRepository.publishProduct(
                             product = product,
+
                             onSuccess = { _ ->
 
                                 Toast.makeText(
@@ -211,6 +349,7 @@ fun MarketPlaceNavigation() {
 
                                 navController.popBackStack()
                             },
+
                             onError = { errorMessage ->
 
                                 Toast.makeText(
@@ -222,14 +361,16 @@ fun MarketPlaceNavigation() {
                         )
                     }
                 },
+
                 onBackClick = {
                     navController.popBackStack()
                 }
             )
         }
 
-        // 8. Favorites Screen
+        // 10. Favorites Screen
         composable("favorites") {
+
             FavoritesScreen(
                 onBackClick = {
                     navController.popBackStack()
@@ -237,15 +378,18 @@ fun MarketPlaceNavigation() {
             )
         }
 
-        // 9. Profile Screen
+        // 11. Profile Screen
         composable("profile") {
+
             val authRepository = FirebaseAuthRepository()
 
             ProfileScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
+
                 onLogoutClick = {
+
                     authRepository.logout()
 
                     navController.navigate("login") {
