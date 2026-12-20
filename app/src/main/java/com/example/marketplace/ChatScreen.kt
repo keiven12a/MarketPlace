@@ -83,6 +83,15 @@ fun ChatScreen(
             onMessagesChanged = { updatedMessages ->
                 messages = updatedMessages
                 errorMessage = ""
+
+                repository.markMessagesAsRead(
+                    conversationId = conversationId,
+                    messages = updatedMessages,
+                    onError = { exception ->
+                        errorMessage = exception.localizedMessage
+                            ?: "Unable to update message read status."
+                    }
+                )
             },
             onError = { exception ->
                 errorMessage =
@@ -248,6 +257,20 @@ fun ChatScreen(
                                     SecondaryText
                                 },
                                 fontSize = 10.sp
+                            )
+                        }
+                        if (isMyMessage) {
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            Text(
+                                text = if (message.readBy.size > 1) {
+                                    "Read"
+                                } else {
+                                    "Sent"
+                                },
+                                color = MarketplaceBackground,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
