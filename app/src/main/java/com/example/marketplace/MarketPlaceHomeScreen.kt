@@ -36,7 +36,8 @@ fun MarketPlaceHomeScreen(
     onAddProductClick: () -> Unit = {},
     onFavoritesClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
-    onMessagesClick: () -> Unit = {}
+    onMessagesClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {}
 ) {
 
     var searchText by remember {
@@ -62,6 +63,34 @@ fun MarketPlaceHomeScreen(
 
     // Current user's saved account role
     val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
+    // Unread notification count
+    val notificationRepository = remember {
+        NotificationRepository()
+    }
+
+    var unreadNotificationCount by remember {
+        mutableIntStateOf(0)
+    }
+
+// Listen for real-time notification updates
+    DisposableEffect(notificationRepository, currentUserId) {
+
+        val registration = notificationRepository.listenToNotifications(
+
+            onNotificationsChanged = { notifications ->
+                unreadNotificationCount =
+                    notifications.count { !it.isRead }
+            },
+
+            onError = {
+                // Keep the Home screen working if loading fails.
+            }
+        )
+
+        onDispose {
+            registration.remove()
+        }
+    }
 
     var userRole by remember {
         mutableStateOf<String?>(null)
@@ -248,6 +277,31 @@ fun MarketPlaceHomeScreen(
             ) {
                 Text(
                     text = "✉ Messages",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Notifications Button
+            OutlinedButton(
+                onClick = onNotificationsClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, NeonCyan),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = NeonCyan
+                )
+            ) {
+                Text(
+                    text = if (unreadNotificationCount > 0) {
+                        "🔔 Notifications ($unreadNotificationCount)"
+                    } else {
+                        "🔔 Notifications"
+                    },
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
