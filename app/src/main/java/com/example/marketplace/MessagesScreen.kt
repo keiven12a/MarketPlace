@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -212,7 +213,7 @@ fun MessagesScreen(
                                             ) {
                                                 "Seller conversation"
                                             } else {
-                                                "Buyer conversation"
+                                                "Buyer: ${conversation.buyerName}"
                                             },
                                             color = NeonCyan,
                                             fontSize = 12.sp
@@ -243,6 +244,16 @@ fun MessagesScreen(
                                     fontSize = 14.sp,
                                     maxLines = 1
                                 )
+                                if (conversation.unreadCount > 0) {
+                                    Spacer(modifier = Modifier.height(6.dp))
+
+                                    Text(
+                                        text = "${conversation.unreadCount} unread message(s)",
+                                        color = NeonCyan,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
                         }
                     }
@@ -251,5 +262,3 @@ fun MessagesScreen(
         }
     }
 }
-
-
