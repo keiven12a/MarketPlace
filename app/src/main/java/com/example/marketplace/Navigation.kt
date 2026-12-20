@@ -156,6 +156,10 @@ fun MarketPlaceNavigation() {
 
                 onMessagesClick = {
                     navController.navigate("messages")
+                },
+
+                onNotificationsClick = {
+                    navController.navigate("notifications")
                 }
             )
         }
@@ -304,6 +308,19 @@ fun MarketPlaceNavigation() {
             )
         }
 
+        // 9. Notifications Screen
+        composable("notifications") {
+            NotificationsScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onNotificationClick = { conversationId, productName ->
+                    navController.navigate(
+                        "chat/${Uri.encode(conversationId)}/${Uri.encode(productName)}"
+                    )
+                }
+            )
+        }
         // 9. Add Product Screen
         composable("add_product") {
 
