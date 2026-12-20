@@ -1,4 +1,3 @@
-
 package com.example.marketplace
 
 import com.google.firebase.Timestamp
@@ -12,19 +11,23 @@ data class ChatMessage(
     val id: String = "",
     val senderId: String = "",
     val text: String = "",
-    val sentAt: Timestamp? = null
+    val sentAt: Timestamp? = null,
+    val readBy: List<String> = emptyList()
 )
+
 data class ChatConversation(
     val id: String = "",
     val buyerId: String = "",
     val sellerId: String = "",
+    val buyerName: String = "Buyer",
     val productId: String = "",
     val productName: String = "",
     val lastMessage: String = "",
-    val lastMessageAt: Timestamp? = null
+    val lastMessageAt: Timestamp? = null,
+    val unreadCount: Int = 0
 )
-class ChatRepository {
 
+class ChatRepository {
 
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
@@ -58,44 +61,61 @@ class ChatRepository {
             return
         }
 
-        val conversationId =
-            "${productId}_${buyerId}_${sellerId}"
+        db.collection("users")
+            .document(buyerId)
+            .get()
+            .addOnSuccessListener { userDocument ->
 
-        val conversationRef =
-            db.collection("conversations")
-                .document(conversationId)
+                val buyerName = userDocument
+                    .getString("fullName")
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+                    ?: "Buyer"
 
-        db.runTransaction { transaction ->
+                val conversationId =
+                    "${productId}_${buyerId}_${sellerId}"
 
-            val existingConversation =
-                transaction.get(conversationRef)
+                val conversationRef =
+                    db.collection("conversations")
+                        .document(conversationId)
 
-            if (!existingConversation.exists()) {
+                db.runTransaction { transaction ->
 
-                val conversationData = hashMapOf(
-                    "buyerId" to buyerId,
-                    "sellerId" to sellerId,
-                    "productId" to productId,
-                    "productName" to productName,
-                    "participants" to listOf(buyerId, sellerId),
-                    "createdAt" to FieldValue.serverTimestamp(),
-                    "lastMessage" to "",
-                    "lastMessageAt" to FieldValue.serverTimestamp()
-                )
+                    val existingConversation =
+                        transaction.get(conversationRef)
 
-                transaction.set(
-                    conversationRef,
-                    conversationData
-                )
+                    if (!existingConversation.exists()) {
+
+                        val conversationData = hashMapOf(
+                            "buyerId" to buyerId,
+                            "buyerName" to buyerName,
+                            "sellerId" to sellerId,
+                            "productId" to productId,
+                            "productName" to productName,
+                            "participants" to listOf(buyerId, sellerId),
+                            "createdAt" to FieldValue.serverTimestamp(),
+                            "lastMessage" to "",
+                            "lastMessageAt" to FieldValue.serverTimestamp()
+                        )
+
+                        transaction.set(
+                            conversationRef,
+                            conversationData
+                        )
+                    }
+
+                    conversationId
+
+                }.addOnSuccessListener { id ->
+                    onSuccess(id)
+                }.addOnFailureListener { exception ->
+                    onError(exception)
+                }
+
             }
-
-            conversationId
-
-        }.addOnSuccessListener { id ->
-            onSuccess(id)
-        }.addOnFailureListener { exception ->
-            onError(exception)
-        }
+            .addOnFailureListener { exception ->
+                onError(exception)
+            }
     }
 
 
@@ -109,7 +129,6 @@ class ChatRepository {
         onSuccess: () -> Unit,
         onError: (Exception) -> Unit
     ) {
-
         val currentUserId = auth.currentUser?.uid
 
         if (currentUserId == null) {
@@ -129,41 +148,107 @@ class ChatRepository {
             return
         }
 
-        val conversationRef =
-            db.collection("conversations")
-                .document(conversationId)
+        val conversationRef = db.collection("conversations")
+            .document(conversationId)
 
-        val messageRef =
-            conversationRef.collection("messages")
-                .document()
+        conversationRef.get()
+            .addOnSuccessListener { conversation ->
 
-        val batch = db.batch()
+                if (!conversation.exists()) {
+                    onError(Exception("Conversation not found."))
+                    return@addOnSuccessListener
+                }
 
-        val messageData = hashMapOf(
-            "senderId" to currentUserId,
-            "text" to cleanMessage,
-            "sentAt" to FieldValue.serverTimestamp()
-        )
+                val buyerId = conversation.getString("buyerId") ?: ""
+                val sellerId = conversation.getString("sellerId") ?: ""
+                val productName = conversation.getString("productName") ?: ""
 
-        batch.set(messageRef, messageData)
+                if (buyerId.isBlank() || sellerId.isBlank() || buyerId == sellerId) {
+                    onError(Exception("Conversation participant information is invalid."))
+                    return@addOnSuccessListener
+                }
 
-        batch.update(
-            conversationRef,
-            mapOf(
-                "lastMessage" to cleanMessage,
-                "lastMessageAt" to FieldValue.serverTimestamp()
-            )
-        )
+                if (currentUserId != buyerId && currentUserId != sellerId) {
+                    onError(Exception("You are not a participant in this conversation."))
+                    return@addOnSuccessListener
+                }
 
-        batch.commit()
-            .addOnSuccessListener {
-                onSuccess()
+                // Identify the other participant.
+                val recipientId = if (currentUserId == buyerId) {
+                    sellerId
+                } else {
+                    buyerId
+                }
+
+                // Get the actual name of the person sending the message.
+                db.collection("users")
+                    .document(currentUserId)
+                    .get()
+                    .addOnSuccessListener { senderDocument ->
+
+                        val senderName = senderDocument
+                            .getString("fullName")
+                            ?.trim()
+                            ?.takeIf { it.isNotEmpty() }
+                            ?: if (currentUserId == buyerId) "Buyer" else "Seller"
+
+                        val messageRef = conversationRef
+                            .collection("messages")
+                            .document()
+
+                        // Use the message ID as the notification ID.
+                        val notificationRef = db.collection("notifications")
+                            .document(messageRef.id)
+
+                        val batch = db.batch()
+
+                        val messageData = hashMapOf(
+                            "senderId" to currentUserId,
+                            "text" to cleanMessage,
+                            "sentAt" to FieldValue.serverTimestamp(),
+                            "readBy" to listOf(currentUserId)
+                        )
+
+                        val notificationData = hashMapOf(
+                            "senderId" to currentUserId,
+                            "senderName" to senderName,
+                            "recipientId" to recipientId,
+                            "conversationId" to conversationId,
+                            "messageId" to messageRef.id,
+                            "productName" to productName,
+                            "messageText" to cleanMessage,
+                            "createdAt" to FieldValue.serverTimestamp(),
+                            "isRead" to false
+                        )
+
+                        batch.set(messageRef, messageData)
+
+                        batch.update(
+                            conversationRef,
+                            mapOf(
+                                "lastMessage" to cleanMessage,
+                                "lastMessageAt" to FieldValue.serverTimestamp()
+                            )
+                        )
+
+                        batch.set(notificationRef, notificationData)
+
+                        batch.commit()
+                            .addOnSuccessListener {
+                                onSuccess()
+                            }
+                            .addOnFailureListener { exception ->
+                                onError(exception)
+                            }
+                    }
+                    .addOnFailureListener { exception ->
+                        onError(exception)
+                    }
             }
             .addOnFailureListener { exception ->
                 onError(exception)
             }
     }
-
 
     // ==========================================
     // LISTEN TO MESSAGES IN REAL TIME
@@ -197,13 +282,68 @@ class ChatRepository {
                         id = document.id,
                         senderId = document.getString("senderId") ?: "",
                         text = document.getString("text") ?: "",
-                        sentAt = document.getTimestamp("sentAt")
+                        sentAt = document.getTimestamp("sentAt"),
+                        readBy = (document.get("readBy") as? List<*>)
+                            ?.filterIsInstance<String>()
+                            ?: emptyList()
                     )
                 }
 
                 onMessagesChanged(messages)
             }
     }
+
+    // ==========================================
+    // MARK INCOMING MESSAGES AS READ
+    // ==========================================
+
+    fun markMessagesAsRead(
+        conversationId: String,
+        messages: List<ChatMessage>,
+        onError: (Exception) -> Unit
+    ) {
+        val currentUserId = auth.currentUser?.uid
+
+        if (currentUserId == null) {
+            onError(Exception("Please log in to update message read status."))
+            return
+        }
+
+        val unreadMessages = messages.filter { message ->
+            message.senderId != currentUserId &&
+                    currentUserId !in message.readBy
+        }
+
+        if (unreadMessages.isEmpty()) {
+            return
+        }
+
+        val batch = db.batch()
+
+        unreadMessages.forEach { message ->
+
+            val messageRef = db.collection("conversations")
+                .document(conversationId)
+                .collection("messages")
+                .document(message.id)
+
+            batch.update(
+                messageRef,
+                "readBy",
+                FieldValue.arrayUnion(currentUserId)
+            )
+        }
+
+        batch.commit()
+            .addOnFailureListener { exception ->
+                onError(exception)
+            }
+    }
+
+    // ==========================================
+    // LISTEN TO CONVERSATIONS AND UNREAD COUNTS
+    // ==========================================
+
     fun listenToConversations(
         onConversationsChanged: (List<ChatConversation>) -> Unit,
         onError: (Exception) -> Unit
@@ -214,12 +354,26 @@ class ChatRepository {
         if (currentUserId == null) {
             onError(Exception("Please log in to view your messages."))
 
-            // Return a harmless listener registration.
-            return db.collection("conversations")
-                .addSnapshotListener { _, _ -> }
+            return ListenerRegistration {}
         }
 
-        return db.collection("conversations")
+        val unreadCounts = mutableMapOf<String, Int>()
+        val unreadListeners =
+            mutableMapOf<String, ListenerRegistration>()
+
+        var latestConversations = emptyList<ChatConversation>()
+
+        fun publishConversations() {
+            onConversationsChanged(
+                latestConversations.map { conversation ->
+                    conversation.copy(
+                        unreadCount = unreadCounts[conversation.id] ?: 0
+                    )
+                }
+            )
+        }
+
+        val mainListener = db.collection("conversations")
             .whereArrayContains("participants", currentUserId)
             .orderBy("lastMessageAt", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
@@ -230,15 +384,18 @@ class ChatRepository {
                 }
 
                 if (snapshot == null) {
-                    onConversationsChanged(emptyList())
+                    latestConversations = emptyList()
+                    publishConversations()
                     return@addSnapshotListener
                 }
 
-                val conversations = snapshot.documents.map { document ->
+                latestConversations = snapshot.documents.map { document ->
+
                     ChatConversation(
                         id = document.id,
                         buyerId = document.getString("buyerId") ?: "",
                         sellerId = document.getString("sellerId") ?: "",
+                        buyerName = document.getString("buyerName") ?: "Buyer",
                         productId = document.getString("productId") ?: "",
                         productName = document.getString("productName") ?: "",
                         lastMessage = document.getString("lastMessage") ?: "",
@@ -246,7 +403,78 @@ class ChatRepository {
                     )
                 }
 
-                onConversationsChanged(conversations)
+                val activeConversationIds =
+                    latestConversations.map { it.id }.toSet()
+
+                // Remove listeners for conversations no longer present.
+                val removedIds = unreadListeners.keys
+                    .filter { it !in activeConversationIds }
+
+                removedIds.forEach { id ->
+                    unreadListeners.remove(id)?.remove()
+                    unreadCounts.remove(id)
+                }
+
+                // Listen to messages in each conversation to calculate
+                // the current user's unread message count.
+                latestConversations.forEach { conversation ->
+
+                    if (!unreadListeners.containsKey(conversation.id)) {
+
+                        val unreadListener =
+                            db.collection("conversations")
+                                .document(conversation.id)
+                                .collection("messages")
+                                .addSnapshotListener { messageSnapshot, messageError ->
+
+                                    if (messageError != null) {
+                                        onError(messageError)
+                                        return@addSnapshotListener
+                                    }
+
+                                    if (messageSnapshot == null) {
+                                        unreadCounts[conversation.id] = 0
+                                    } else {
+
+                                        val count =
+                                            messageSnapshot.documents.count { message ->
+
+                                                val senderId =
+                                                    message.getString("senderId") ?: ""
+
+                                                val readBy =
+                                                    (message.get("readBy") as? List<*>)
+                                                        ?.filterIsInstance<String>()
+                                                        ?: emptyList()
+
+                                                senderId != currentUserId &&
+                                                        currentUserId !in readBy
+                                            }
+
+                                        unreadCounts[conversation.id] = count
+                                    }
+
+                                    publishConversations()
+                                }
+
+                        unreadListeners[conversation.id] = unreadListener
+                    }
+                }
+
+                publishConversations()
             }
+
+        // Remove the main listener and all unread-count listeners
+        // when the Messages screen is closed.
+        return ListenerRegistration {
+            mainListener.remove()
+
+            unreadListeners.values.forEach { listener ->
+                listener.remove()
+            }
+
+            unreadListeners.clear()
+            unreadCounts.clear()
+        }
     }
 }
