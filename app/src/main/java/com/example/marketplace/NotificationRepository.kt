@@ -17,7 +17,11 @@ data class AppNotification(
     val productName: String = "",
     val messageText: String = "",
     val createdAt: Timestamp? = null,
-    val isRead: Boolean = false
+    val isRead: Boolean = false,
+
+    // MESSAGE for chat notifications, PURCHASE for order notifications
+    val notificationType: String = "MESSAGE",
+    val orderId: String = ""
 )
 
 class NotificationRepository {
@@ -25,18 +29,13 @@ class NotificationRepository {
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
 
-    // Listen to notifications belonging to the logged-in user.
     fun listenToNotifications(
         onNotificationsChanged: (List<AppNotification>) -> Unit,
         onError: (Exception) -> Unit
     ): ListenerRegistration {
 
         val currentUserId = auth.currentUser?.uid
-
-        if (currentUserId == null) {
-            onError(Exception("Please log in to view notifications."))
-            return ListenerRegistration {}
-        }
+            ?: throw IllegalStateException("Please log in to view notifications.")
 
         return db.collection("notifications")
             .whereEqualTo("recipientId", currentUserId)
@@ -58,14 +57,20 @@ class NotificationRepository {
                     AppNotification(
                         id = document.id,
                         senderId = document.getString("senderId") ?: "",
-                        senderName = document.getString("senderName") ?: "Unknown sender",
+                        senderName = document.getString("senderName") ?: "",
                         recipientId = document.getString("recipientId") ?: "",
                         conversationId = document.getString("conversationId") ?: "",
                         messageId = document.getString("messageId") ?: "",
                         productName = document.getString("productName") ?: "",
                         messageText = document.getString("messageText") ?: "",
                         createdAt = document.getTimestamp("createdAt"),
-                        isRead = document.getBoolean("isRead") ?: false
+                        isRead = document.getBoolean("isRead") ?: false,
+
+                        // Existing notifications without this field are MESSAGE notifications.
+                        notificationType = document.getString("notificationType")
+                            ?: "MESSAGE",
+
+                        orderId = document.getString("orderId") ?: ""
                     )
                 }
 
@@ -73,17 +78,14 @@ class NotificationRepository {
             }
     }
 
-    // Mark a notification as read.
     fun markAsRead(
         notificationId: String,
         onSuccess: () -> Unit,
         onError: (Exception) -> Unit
     ) {
 
-        val currentUserId = auth.currentUser?.uid
-
-        if (currentUserId == null) {
-            onError(Exception("Please log in to update notifications."))
+        if (notificationId.isBlank()) {
+            onError(Exception("Invalid notification ID."))
             return
         }
 
