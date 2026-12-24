@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.marketplace.ui.theme.*
+
 @Composable
 fun ProductDetailsScreen(
     productName: String = "Samsung Galaxy Phone",
@@ -23,6 +24,7 @@ fun ProductDetailsScreen(
     description: String = "A quality smartphone with modern features.",
     sellerName: String = "Sample Seller",
     onContactSellerClick: () -> Unit = {},
+    onBuyNowClick: () -> Unit = {},
     onBackClick: () -> Unit = {}
 ) {
     Column(
@@ -32,6 +34,7 @@ fun ProductDetailsScreen(
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
     ) {
+
         // Back button
         Button(
             onClick = onBackClick,
@@ -106,7 +109,7 @@ fun ProductDetailsScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Description
+        // Product description
         Text(
             text = "Product Description",
             color = PrimaryText,
@@ -164,6 +167,26 @@ fun ProductDetailsScreen(
 
         Spacer(modifier = Modifier.height(28.dp))
 
+
+// Buy Now button
+        Button(
+            onClick = onBuyNowClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = NeonCyan,
+                contentColor = MarketplaceBackground
+            )
+        ) {
+            Text(
+                text = "Buy Now",
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp
+            )
+        }
+
         // Contact seller button
         Button(
             onClick = onContactSellerClick,
@@ -172,8 +195,8 @@ fun ProductDetailsScreen(
                 .height(54.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = NeonCyan,
-                contentColor = MarketplaceBackground
+                containerColor = MarketplaceCard,
+                contentColor = NeonCyan
             )
         ) {
             Text(
