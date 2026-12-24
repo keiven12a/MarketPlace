@@ -223,6 +223,15 @@ fun MarketPlaceNavigation() {
                 category = category,
                 price = price,
                 description = description,
+                onBuyNowClick = {
+                    navController.navigate(
+                        "checkout/" +
+                                "${Uri.encode(productId)}/" +
+                                "${Uri.encode(sellerId)}/" +
+                                "${Uri.encode(productName)}/" +
+                                "${Uri.encode(price)}"
+                    )
+                },
 
                 onBackClick = {
                     navController.popBackStack()
@@ -257,6 +266,91 @@ fun MarketPlaceNavigation() {
                 }
             )
         }
+
+
+
+// Checkout Screen
+        composable(
+            route = "checkout/{productId}/{sellerId}/{productName}/{price}",
+            arguments = listOf(
+                navArgument("productId") {
+                    type = NavType.StringType
+                },
+                navArgument("sellerId") {
+                    type = NavType.StringType
+                },
+                navArgument("productName") {
+                    type = NavType.StringType
+                },
+                navArgument("price") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val productId =
+                backStackEntry.arguments?.getString("productId") ?: ""
+
+            val sellerId =
+                backStackEntry.arguments?.getString("sellerId") ?: ""
+
+            val productName =
+                backStackEntry.arguments?.getString("productName") ?: "Product"
+
+            val price =
+                backStackEntry.arguments?.getString("price") ?: "Price unavailable"
+
+            val productRepository = remember {
+                ProductRepository()
+            }
+
+            CheckoutScreen(
+                productId = productId,
+                sellerId = sellerId,
+                productName = productName,
+                price = price,
+
+                onBackClick = {
+                    navController.popBackStack()
+                },
+
+                onPaymentConfirm = { paymentMethod ->
+
+                    productRepository.purchaseProduct(
+                        productId = productId,
+                        sellerId = sellerId,
+                        paymentMethod = paymentMethod,
+
+                        onSuccess = { orderId ->
+
+                            Toast.makeText(
+                                navController.context,
+                                "Demo purchase successful! Order ID: $orderId",
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            navController.navigate("home") {
+                                popUpTo("home") {
+                                    inclusive = false
+                                }
+                                launchSingleTop = true
+                            }
+                        },
+
+                        onError = { errorMessage ->
+
+                            Toast.makeText(
+                                navController.context,
+                                "Purchase failed: $errorMessage",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    )
+                }
+            )
+        }
+
+
 
         // 7. Chat Screen
         composable(
